@@ -1,0 +1,25 @@
+#ifndef SETUPS_H
+#define SETUPS_H
+
+#include <stdint.h>
+
+extern uint64_t knightMoveLookup[64];
+
+typedef enum {
+    white,
+    black
+} color;
+
+typedef struct {
+    uint64_t bitboards[12];
+    uint64_t occupants[3];
+    color sidePlaying;
+    uint8_t castleRights;
+    uint8_t enPassant;
+} Board;
+
+int boardInitializer(Board *board);
+
+int lookupTables();
+
+#endif
