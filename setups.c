@@ -61,6 +61,16 @@ int lookupTables() {
         moves |= (bitboard >> 9) & 0x7f7f7f7f7f7f7f7fULL;
 
         kingMoveLookup[square] = moves;
+
+        moves = 0ULL;
+
+        moves |= (bitboard << 8);
+
+        if (bitboard & 0x000000000000FF00ULL) {
+            moves |= (bitboard << 16);
+        }
+
+        pawnMoveLookup[square] = moves;
     }
 
     return 0;
