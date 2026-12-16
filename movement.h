@@ -8,13 +8,15 @@ typedef enum {
     rook,
     bishop,
     knight,
+    enPassant,
+    castle,
     none
-} Promotion;
+} Flags;
 
 typedef struct {
     int from;
     int to;
-    Promotion promotion;
+    Flags flags;
 } Move;
 
 int moves(Board *board, Move *moveArray);

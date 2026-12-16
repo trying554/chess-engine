@@ -4,9 +4,16 @@
 int moves(Board *board, Move *moveArray) {
     int numberOfMoves = 0;
 
-    uint64_t knights = board->sidePlaying == 0 ? board->bitboards[2] : board->bitboards[8];
+    int side = board->sidePlaying;
+    int offset = side * 6;
 
-    uint64_t ownPieces = board->sidePlaying == 0 ? board->occupants[0] : board->occupants[1];
+    uint64_t knights = board->bitboards[2 + offset];
+    uint64_t king = board->bitboards[5 + offset];
+    uint64_t pawns = board->bitboards[offset];
+
+    uint64_t ownPieces = board->occupants[side];
+    uint64_t enemyPieces = board->occupants[side ^ 1];
+    uint64_t allPieces = board->occupants[2];
 
     while (knights) {
         int square = __builtin_ctzll(knights);
@@ -17,7 +24,7 @@ int moves(Board *board, Move *moveArray) {
 
             moveArray[numberOfMoves].from = square;
             moveArray[numberOfMoves].to = numToSquare;
-            moveArray[numberOfMoves].promotion = none;
+            moveArray[numberOfMoves].flags = none;
 
             numberOfMoves++;
 
@@ -25,6 +32,71 @@ int moves(Board *board, Move *moveArray) {
         }
 
         knights &= knights-1;
+    }
+
+    while (pawns) {
+        uint64_t bitboardpawn = pawns & -pawns;
+        int square = __builtin_ctzll(bitboardpawn);
+        uint64_t forward = side?bitboardpawn>>8&~allPieces:bitboardpawn<<8&~allPieces;
+        uint64_t forwardDouble = side?(forward&0x0000ff0000000000ULL)>>8&~allPieces:(forward&0x0000000000ff0000ULL)<<8&~allPieces;
+        uint64_t attacks = side? (((bitboardpawn & 0xfefefefefefefefeULL) >> 9) | ((bitboardpawn & 0x7f7f7f7f7f7f7f7fULL) >> 7))
+    : (((bitboardpawn & 0xfefefefefefefefeULL) << 7) | ((bitboardpawn & 0x7f7f7f7f7f7f7f7fULL) << 9));
+        uint64_t captures = attacks & enemyPieces;
+
+        uint64_t moves = forward | captures | forwardDouble;
+        uint64_t promo = !side ? moves & 0xFF00000000000000ULL : moves & 0x00000000000000FFULL;
+        uint64_t nonpromo = moves & ~promo;
+
+        if (board->enPassant > 0) {
+            uint8_t sqr = !side ? (39 + board->enPassant) : (15 + board->enPassant);
+            
+            if (attacks & (1ULL << sqr)) {
+                moveArray[numberOfMoves].from = square;
+                moveArray[numberOfMoves].to = sqr;
+                moveArray[numberOfMoves].flags = enPassant;
+                numberOfMoves++;
+            }
+        }
+
+        while (promo) {
+            int numToSquare = __builtin_ctzll(promo);
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = queen;
+            numberOfMoves++;
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = rook;
+            numberOfMoves++;
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = bishop;
+            numberOfMoves++;
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = knight;
+            numberOfMoves++;
+
+            promo &= promo -1;
+        }
+
+        while (nonpromo) {
+            int numToSquare = __builtin_ctzll(nonpromo);
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = none;
+
+            numberOfMoves++;
+
+            nonpromo &= nonpromo -1;
+        }
+
+        pawns &= pawns-1;
     }
 
     return numberOfMoves;
