@@ -1,6 +1,8 @@
 #include "setups.h"
 
-uint64_t knightMoveLookup[64]; 
+uint64_t knightMoveLookup[64];
+uint64_t kingMoveLookup[64];
+uint64_t pawnMoveLookup[64];
 
 int boardInitializer(Board *board) {
     board->bitboards[0] = 0x000000000000ff00ULL;
@@ -45,6 +47,20 @@ int lookupTables() {
         moves |= (bitboard >> 17) & 0x7f7f7f7f7f7f7f7fULL;
 
         knightMoveLookup[square] = moves;
+
+        moves = 0ULL;
+
+        moves |= (bitboard << 1) & 0xfefefefefefefefeULL;
+        moves |= (bitboard << 7) & 0x7f7f7f7f7f7f7f7fULL;
+        moves |= (bitboard << 8);
+        moves |= (bitboard << 9) & 0xfefefefefefefefeULL;
+
+        moves |= (bitboard >> 1) & 0x7f7f7f7f7f7f7f7fULL;
+        moves |= (bitboard >> 7) & 0xfefefefefefefefeULL;
+        moves |= (bitboard >> 8);
+        moves |= (bitboard >> 9) & 0x7f7f7f7f7f7f7f7fULL;
+
+        kingMoveLookup[square] = moves;
     }
 
     return 0;
