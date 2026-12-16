@@ -5,7 +5,8 @@
 
 extern uint64_t knightMoveLookup[64];
 extern uint64_t kingMoveLookup[64];
-extern uint64_t pawnMoveLookup[64];
+extern uint64_t pawnMoveLookup[2][64];
+extern uint64_t pawnCaptureLookup[2][64];
 
 typedef enum {
     white,
