@@ -2,7 +2,8 @@
 
 uint64_t knightMoveLookup[64];
 uint64_t kingMoveLookup[64];
-uint64_t pawnMoveLookup[64];
+uint64_t pawnMoveLookup[2][64];
+uint64_t pawnCaptureLookup[2][64];
 
 int boardInitializer(Board *board) {
     board->bitboards[0] = 0x000000000000ff00ULL;
@@ -70,7 +71,31 @@ int lookupTables() {
             moves |= (bitboard << 16);
         }
 
-        pawnMoveLookup[square] = moves;
+        pawnMoveLookup[white][square] = moves;
+
+        moves = 0ULL;
+
+        moves |= (bitboard << 7) & 0x7f7f7f7f7f7f7f7fULL;
+        moves |= (bitboard << 9) & 0xfefefefefefefefeULL;
+
+        pawnCaptureLookup[white][square] = moves;
+
+        moves = 0ULL;
+
+        moves |= (bitboard >> 8);
+
+        if (bitboard & 0x00FF000000000000ULL) {
+            moves |= (bitboard >> 16);
+        }
+
+        pawnMoveLookup[black][square] = moves;
+
+        moves = 0ULL;
+
+        moves |= (bitboard >> 7) & 0x7f7f7f7f7f7f7f7fULL;
+        moves |= (bitboard >> 9) & 0xfefefefefefefefeULL;
+
+        pawnCaptureLookup[black][square] = moves;
     }
 
     return 0;
