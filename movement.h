@@ -1,5 +1,4 @@
-#ifndef MOVEMENT_H
-#define MOVEMENT_H
+#pragma once
 
 #include "setups.h"
 
@@ -20,5 +19,3 @@ typedef struct {
 } Move;
 
 int moves(Board *board, Move *moveArray);
-
-#endif
