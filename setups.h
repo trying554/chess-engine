@@ -16,6 +16,7 @@ typedef struct {
     color sidePlaying;
     uint8_t castleRights;
     uint8_t enPassant;
+    uint8_t fiftyMoveCounter;
 } Board;
 
 int boardInitializer(Board *board);

@@ -1,5 +1,4 @@
 #include "movement.h"
-#include <stdio.h>
 
 int moves(Board *board, Move *moveArray) {
     int numberOfMoves = 0;
