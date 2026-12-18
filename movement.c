@@ -15,6 +15,21 @@ int moves(Board *board, Move *moveArray) {
     uint64_t enemyPieces = board->occupants[side ^ 1];
     uint64_t allPieces = board->occupants[2];
 
+    int square = __builtin_ctzll(king);
+    uint64_t moves = ~ownPieces&kingMoveLookup[square];
+
+    while (moves) {
+        int numToSquare = __builtin_ctzll(moves);
+
+        moveArray[numberOfMoves].from = square;
+        moveArray[numberOfMoves].to = numToSquare;
+        moveArray[numberOfMoves].flags = none;
+
+        numberOfMoves++;
+
+        moves &= moves -1;
+    }
+
     while (knights) {
         int square = __builtin_ctzll(knights);
         uint64_t moves = ~ownPieces&knightMoveLookup[square];
