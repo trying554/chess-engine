@@ -29,6 +29,31 @@ int moves(Board *board, Move *moveArray) {
         moves &= moves -1;
     }
 
+    uint8_t bottom = (uint8_t)allPieces;
+    uint8_t top = (uint8_t)(allPieces >> 56); 
+
+    uint8_t allPiecesOfTopAndBottomRankForPlaying = side ? top : bottom;
+
+    uint8_t castleR = 0b11000000&((board->castleRight)<<(side ? 2 : 0));
+
+    if (castleR) {
+        if (castleR & 0b10000000 && !(allPiecesOfTopAndBottomRankForPlaying & 0x60)) {
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = square+2;
+            moveArray[numberOfMoves].flags = castle;
+
+            numberOfMoves++;
+        }
+
+        if (castleR & 0b01000000 && !(allPiecesOfTopAndBottomRankForPlaying & 0x0E)) {
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = square-2;
+            moveArray[numberOfMoves].flags = castle;
+
+            numberOfMoves++;
+        }
+    }
+
     while (knights) {
         int square = __builtin_ctzll(knights);
         uint64_t moves = ~ownPieces&knightMoveLookup[square];
