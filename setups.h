@@ -1,9 +1,13 @@
 #pragma once
 
 #include <stdint.h>
+#include <immintrin.h>
 
 extern uint64_t knightMoveLookup[64];
 extern uint64_t kingMoveLookup[64];
+extern uint64_t rookLookup[102400];
+extern uint64_t rookLookupLocater[64];
+extern uint64_t rookLookupMasks[64];
 
 typedef enum {
     white,

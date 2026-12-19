@@ -2,6 +2,9 @@
 
 uint64_t knightMoveLookup[64];
 uint64_t kingMoveLookup[64];
+uint64_t rookLookup[102400];
+uint64_t rookLookupLocater[64];
+uint64_t rookLookupMasks[64];
 
 int boardInitializer(Board *board) {
     board->bitboards[0] = 0x000000000000ff00ULL;
@@ -30,6 +33,7 @@ int boardInitializer(Board *board) {
 }
 
 int lookupTables() {
+    int previousIforRook = 0;
 
     for (int square = 0; square < 64; square++) {
         uint64_t bitboard = 1ULL << square;
@@ -60,6 +64,56 @@ int lookupTables() {
         moves |= (bitboard >> 9) & 0x7f7f7f7f7f7f7f7fULL;
 
         kingMoveLookup[square] = moves;
+
+        rookLookupLocater[square] = previousIforRook;
+
+        int x = square % 8;
+        int y = square / 8;
+
+        for (int i = y+1; i<7; i++) {
+            rookLookupMasks[square] |= 1ULL << (i*8+x);
+        }
+
+        for (int i = y-1; i>0; i--) {
+            rookLookupMasks[square] |= 1ULL << (i*8+x);
+        }
+
+        for (int i = x+1; i<7; i++) {
+            rookLookupMasks[square] |= 1ULL << (y*8+i);
+        }
+
+        for (int i = x-1; i>0; i--) {
+            rookLookupMasks[square] |= 1ULL << (y*8+i);
+        }
+
+        for (int j = 0; ;j++) {
+            uint64_t board = _pdep_u64(j,rookLookupMasks[square]);
+
+            for (int i = y+1; i<8; i++) {
+                rookLookup[rookLookupLocater[square]+j] |= 1ULL << (i*8+x);
+                if ((1ULL << (i*8+x)) & board) break;
+            }
+
+            for (int i = y-1; i>=0; i--) {
+                rookLookup[rookLookupLocater[square]+j] |= 1ULL << (i*8+x);
+                if ((1ULL << (i*8+x)) & board) break;
+            }
+
+            for (int i = x+1; i<8; i++) {
+                rookLookup[rookLookupLocater[square]+j] |= 1ULL << (y*8+i);
+                if ((1ULL << (y*8+i)) & board) break;
+            }
+
+            for (int i = x-1; i>=0; i--) {
+                rookLookup[rookLookupLocater[square]+j] |= 1ULL << (y*8+i);
+                if ((1ULL << (y*8+i)) & board) break;
+            }
+
+            if (board == rookLookupMasks[square]) {
+                previousIforRook += j+1;
+                break;
+            }
+        }
     }
 
     return 0;
