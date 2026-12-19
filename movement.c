@@ -161,5 +161,25 @@ int moves(Board *board, Move *moveArray) {
         rooks &= rooks - 1;
     }
 
+    while (bishops) {
+        int square = __builtin_ctzll(bishops);
+        uint64_t index = _pext_u64(allPieces,bishopLookupMasks[square]);
+        uint64_t moves = ~ownPieces&bishopLookup[bishopLookupLocater[square]+index];
+
+        while (moves) {
+            int numToSquare = __builtin_ctzll(moves);
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = none;
+
+            numberOfMoves++;
+
+            moves &= moves - 1;
+        }
+
+        bishops &= bishops - 1;
+    }
+
     return numberOfMoves;
 }
