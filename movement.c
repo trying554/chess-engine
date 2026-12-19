@@ -9,6 +9,9 @@ int moves(Board *board, Move *moveArray) {
     uint64_t knights = board->bitboards[2 + offset];
     uint64_t king = board->bitboards[5 + offset];
     uint64_t pawns = board->bitboards[offset];
+    uint64_t rooks = board->bitboards[1 + offset];
+    uint64_t bishops = board->bitboards[3 + offset];
+    uint64_t queens = board->bitboards[4 + offset];
 
     uint64_t ownPieces = board->occupants[side];
     uint64_t enemyPieces = board->occupants[side ^ 1];
@@ -136,6 +139,26 @@ int moves(Board *board, Move *moveArray) {
         }
 
         pawns &= pawns-1;
+    }
+
+    while (rooks) {
+        int square = __builtin_ctzll(rooks);
+        uint64_t index = _pext_u64(allPieces,rookLookupMasks[square]);
+        uint64_t moves = ~ownPieces&rookLookup[rookLookupLocater[square]+index];
+
+        while (moves) {
+            int numToSquare = __builtin_ctzll(moves);
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = none;
+
+            numberOfMoves++;
+
+            moves &= moves - 1;
+        }
+
+        rooks &= rooks - 1;
     }
 
     return numberOfMoves;
