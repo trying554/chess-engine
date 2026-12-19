@@ -2,9 +2,14 @@
 
 uint64_t knightMoveLookup[64];
 uint64_t kingMoveLookup[64];
+
 uint64_t rookLookup[102400];
 uint64_t rookLookupLocater[64];
 uint64_t rookLookupMasks[64];
+
+uint64_t bishopLookup[5248];
+uint64_t bishopLookupLocater[64];
+uint64_t bishopLookupMasks[64];
 
 int boardInitializer(Board *board) {
     board->bitboards[0] = 0x000000000000ff00ULL;
@@ -34,6 +39,7 @@ int boardInitializer(Board *board) {
 
 int lookupTables() {
     int previousIforRook = 0;
+    int previousIforBishop = 0;
 
     for (int square = 0; square < 64; square++) {
         uint64_t bitboard = 1ULL << square;
@@ -64,6 +70,56 @@ int lookupTables() {
         moves |= (bitboard >> 9) & 0x7f7f7f7f7f7f7f7fULL;
 
         kingMoveLookup[square] = moves;
+
+        bishopLookupLocater[square] = previousIforBishop;
+
+        int x = square % 8;
+        int y = square / 8;
+
+        for (int i = 1; i<7-y && i<7-x; i++) {
+            bishopLookupMasks[square] |= 1ULL << ((y+i)*8+(x+i));
+        }
+
+        for (int i = 1; i<7-y && i<x; i++) {
+            bishopLookupMasks[square] |= 1ULL << ((y+i)*8+(x-i));
+        }
+
+        for (int i = 1; i<y && i<7-x; i++) {
+            bishopLookupMasks[square] |= 1ULL << ((y-i)*8+(x+i));
+        }
+
+        for (int i = 1; i<y && i<x; i++) {
+            bishopLookupMasks[square] |= 1ULL << ((y-i)*8+(x-i));
+        }
+
+        for (int j = 0; ;j++) {
+            uint64_t board = _pdep_u64(j,bishopLookupMasks[square]);
+
+            for (int i = 1; i<8-y && i<8-x; i++) {
+                bishopLookup[bishopLookupLocater[square]+j] |= 1ULL << ((y+i)*8+(x+i));
+                if ((1ULL << ((y+i)*8+(x+i))) & board) break;
+            }
+
+            for (int i = 1; i<8-y && i<=x; i++) {
+                bishopLookup[bishopLookupLocater[square]+j] |= 1ULL << ((y+i)*8+(x-i));
+                if ((1ULL << ((y+i)*8+(x-i))) & board) break;
+            }
+
+            for (int i = 1; i<=y && i<8-x; i++) {
+                bishopLookup[bishopLookupLocater[square]+j] |= 1ULL << ((y-i)*8+(x+i));
+                if ((1ULL << ((y-i)*8+(x+i))) & board) break;
+            }
+
+            for (int i = 1; i<=y && i<=x; i++) {
+                bishopLookup[bishopLookupLocater[square]+j] |= 1ULL << ((y-i)*8+(x-i));
+                if ((1ULL << ((y-i)*8+(x-i))) & board) break;
+            }
+
+            if (board == bishopLookupMasks[square]) {
+                previousIforBishop += j+1;
+                break;
+            }
+        }
 
         rookLookupLocater[square] = previousIforRook;
 

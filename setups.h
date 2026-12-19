@@ -5,9 +5,14 @@
 
 extern uint64_t knightMoveLookup[64];
 extern uint64_t kingMoveLookup[64];
+
 extern uint64_t rookLookup[102400];
 extern uint64_t rookLookupLocater[64];
 extern uint64_t rookLookupMasks[64];
+
+extern uint64_t bishopLookup[5248];
+extern uint64_t bishopLookupLocater[64];
+extern uint64_t bishopLookupMasks[64];
 
 typedef enum {
     white,
