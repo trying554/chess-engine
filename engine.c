@@ -100,6 +100,13 @@ int inputMove(Move *moveArray,Move *moveOut, char *moveIn, int numMoves) {
         }
     }
 
+    for (int i = 0; i < numMoves; i++) {
+        if (move.from == moveArray[i].from && move.to == moveArray[i].to) {
+            *moveOut = move;
+            return 0;
+        }
+    }
+
     return -1;
 }
 
@@ -109,6 +116,8 @@ void move(Board *board, int side) {
         int moveCount = moves(board,moveArray);
 
         for (int i = 0; i < moveCount; i++) {
+            printMove(moveArray[i]);
+
             if (isMoveLegal(board,moveArray[i]) == false) {
                 for (int j = i; j < moveCount - 1; j++) {
                     moveArray[j] = moveArray[j + 1];
@@ -171,7 +180,7 @@ void move(Board *board, int side) {
             }
         }
 
-        printf("Format your move like square1square2flag, which square1 moves to square2 and flag is enPassant, castleK, castleQ, promotion to a certain piece, or none.\n");
+        printf("Format your move like square1square2promotion, which square1 moves to square2 and promotion is a pawn promoting if it can, if it cant dont put anything here.\n");
 
         char moveIn[14];
 
