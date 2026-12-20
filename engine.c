@@ -125,7 +125,7 @@ void move(Board *board, int side) {
             }
         }
 
-        printf("Format your move like square1square2flag, which square1 moves to square2 and flag is enPassant, castleK, castleQ, promotion to a certain piece, or none.\n");
+         printf("Format your move like square1square2promotion, which square1 moves to square2 and promotion is a pawn promoting if it can, if it cant dont put anything here.\n");
 
         char moveIn[14];
 
