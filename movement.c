@@ -208,6 +208,8 @@ int moves(Board *board, Move *moveArray) {
 }
 
 int makeMove(Board *board, Move move) {
+    if (board->bitboards[5] == 0 || board->bitboards[11] == 0) return -1;
+
     int side = board->sidePlaying;
     int offset = side * 6;
 
