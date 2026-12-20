@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -g
+CFLAGS = -O3 -mbmi2 -Wall -Wextra -g
 TARGET = engine
 
 SRCS = $(wildcard *.c)
