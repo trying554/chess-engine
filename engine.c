@@ -4,7 +4,7 @@
 
 #include "search.h"
 
-int plies = 5;
+int plies = 8;
 
 typedef struct {
     char *name;
@@ -149,7 +149,7 @@ void move(Board *board, int side) {
 
         Move bestMove = {0};
 
-        search(board,plies,&bestMove);
+        search(board,plies,&bestMove,-999999,999999);
         printf("Engine: ");
         printMove(bestMove);
 
@@ -159,7 +159,7 @@ void move(Board *board, int side) {
     if (side == 1) {
         Move bestMove = {0};
 
-        search(board,plies,&bestMove);
+        search(board,plies,&bestMove,-999999,999999);
         printf("Engine: ");
         printMove(bestMove);
 
