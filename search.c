@@ -5,9 +5,10 @@ int search(Board *board, int depth, Move *outBestMove) {
     Move moveArray[256];
 
     int numberOfMoves = moves(board,moveArray);
+    int legalMoves = 0;
 
     Move bestMove = {0};
-    int bestScore = -1;
+    int bestScore = -999999;
 
     for (int i = 0; i<numberOfMoves; i++) {
         Board boardCopy = *board;
@@ -15,6 +16,8 @@ int search(Board *board, int depth, Move *outBestMove) {
         if (isMoveLegal(&boardCopy,moveArray[i]) == false) {
             continue;
         }
+
+        legalMoves++;
 
         makeMove(&boardCopy,moveArray[i]);
 
@@ -24,6 +27,13 @@ int search(Board *board, int depth, Move *outBestMove) {
             bestMove = moveArray[i];
             bestScore = score;
         }
+    }
+
+    if (legalMoves == 0) {
+        if (isKingInCheck(board)) {
+            return -9999999999 - depth;
+        }
+        return 0;
     }
 
     if (outBestMove != NULL) {
