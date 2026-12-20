@@ -37,13 +37,13 @@ int moves(Board *board, Move *moveArray) {
 
     uint8_t allPiecesOfTopAndBottomRankForPlaying = side ? top : bottom;
 
-    uint8_t castleR = 0b11000000&((board->castleRight)<<(side ? 2 : 0));
+    uint8_t castleR = 0b11000000&((board->castleRights)<<(side ? 2 : 0));
 
     if (castleR) {
         if (castleR & 0b10000000 && !(allPiecesOfTopAndBottomRankForPlaying & 0x60)) {
             moveArray[numberOfMoves].from = square;
             moveArray[numberOfMoves].to = square+2;
-            moveArray[numberOfMoves].flags = castle;
+            moveArray[numberOfMoves].flags = castleK;
 
             numberOfMoves++;
         }
@@ -51,7 +51,7 @@ int moves(Board *board, Move *moveArray) {
         if (castleR & 0b01000000 && !(allPiecesOfTopAndBottomRankForPlaying & 0x0E)) {
             moveArray[numberOfMoves].from = square;
             moveArray[numberOfMoves].to = square-2;
-            moveArray[numberOfMoves].flags = castle;
+            moveArray[numberOfMoves].flags = castleQ;
 
             numberOfMoves++;
         }
@@ -205,4 +205,108 @@ int moves(Board *board, Move *moveArray) {
     }
 
     return numberOfMoves;
+}
+
+int makeMove(Board *board, Move move) {
+    int side = board->sidePlaying;
+    int offset = side * 6;
+
+    int from = move.from;
+    int to = move.to;
+    Flags flags = move.flags;
+
+    uint64_t mask = 1ULL << from;
+    int fromBoard;
+
+    for (int piece = 0; piece < 6; piece++) {
+        if (board->bitboards[piece + offset] & mask) {
+            fromBoard = piece;
+            break;
+        }
+    }
+
+    uint64_t mask = 1ULL << to;
+    int attackBoard = -1;
+
+    for (int piece = 0; piece < 6; piece++) {
+        if (board->bitboards[piece + offset] & mask) {
+            attackBoard = piece;
+            break;
+        }
+    }
+
+    uint64_t mask = 1ULL << to;
+    int toBoard = fromBoard;
+
+    if (flags <= queen) {
+        toBoard = flags;
+    }
+
+    board->bitboards[fromBoard + offset] &= ~(1ULL << from);
+    board->occupants[side] &= ~(1ULL << from);
+
+    board->bitboards[toBoard + offset] |= (1ULL << to);
+    board->occupants[side] |= (1ULL << to);
+
+    board->enPassant = 0;
+
+    if (attackBoard != -1) {
+        board->bitboards[attackBoard + (offset ^ 6)] &= ~(1ULL << to);
+        board->occupants[side ^ 1] &= ~(1ULL << to);
+    }
+
+    if (flags == enPassant) {
+        int sqr = to + (side ? 8 : -8);
+        uint64_t mask = ~(1ULL << sqr);
+
+        board->bitboards[toBoard + (offset ^ 6)] &= mask;
+        board->occupants[side ^ 1] &= mask;
+    }
+
+    if (fromBoard == 0) {
+        if (abs(to - from) == 16) {
+            int x = to % 8;
+
+            board->enPassant = x+1;
+        }
+    }
+
+    if (flags == castleK) {
+        int from = side*56+7;
+        int to = from-2;
+
+        board->bitboards[1 + offset] &= ~(1ULL << from);
+        board->occupants[side] &= ~(1ULL << from);
+
+        board->bitboards[1 + offset] |= (1ULL << to);
+        board->occupants[side] |= (1ULL << to);
+    }
+
+    if (flags == castleQ) {
+        int from = side*56;
+        int to = from+3;
+
+        board->bitboards[1 + offset] &= ~(1ULL << from);
+        board->occupants[side] &= ~(1ULL << from);
+
+        board->bitboards[1 + offset] |= (1ULL << to);
+        board->occupants[side] |= (1ULL << to);
+    }
+
+    if (fromBoard == 5) {
+        board->castleRights &= ~(0b11000000U>>(2*side));
+    }
+
+    if (fromBoard == 1) {
+        int x = from % 8;
+        int y = from / 8;
+
+        if ((x == 0 || x == 7) && y == 7 * side) {
+            board->castleRights &= ~(0b01000000U << (x == 7) >> (2 * side));
+        }
+    }
+
+    board->occupants[2] = board->occupants[0] | board->occupants[1];
+
+    return 0;
 }
