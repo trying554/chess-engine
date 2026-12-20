@@ -31,7 +31,7 @@ int boardInitializer(Board *board) {
     board->occupants[2] = 0xFFFF00000000FFFFULL;
 
     board->sidePlaying = white;
-    board->castleRights = 0x0F;
+    board->castleRights = 0xF0;
     board->enPassant = 0x00;
 
     return 0;
