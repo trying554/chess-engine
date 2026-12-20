@@ -311,3 +311,24 @@ int makeMove(Board *board, Move move) {
 
     return 0;
 }
+
+bool isMoveLegal(const Board *board, Move move) {
+    Board boardCopy = *board;
+    Move moveArray[256];
+
+    int side = board->sidePlaying; 
+
+    makeMove(&boardCopy,move);
+
+    uint64_t king = boardCopy.bitboards[5 + side*6];
+    int kingSquare = __builtin_ctzll(king);
+
+    int count = moves(&boardCopy,&moveArray);
+
+    for (int i = 0; i < count; i++) {
+        if (moveArray[i].to == kingSquare) {
+            return false;
+        }
+    }
+    return true;
+}

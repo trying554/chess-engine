@@ -22,3 +22,5 @@ typedef struct {
 int moves(Board *board, Move *moveArray);
 
 int makeMove(Board *board, Move move);
+
+bool isMoveLegal(const Board *board, Move move);
