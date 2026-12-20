@@ -1,19 +1,18 @@
 #include <stdio.h>
 
-#include "movement.h"
+#include "search.h"
+
+int plies = 6;
 
 int main(void) {
     Board board = {0};
-    Move moveArray[256];
+    Move bestMove = {0};
 
     lookupTables();
     boardInitializer(&board);
 
-    int numberOfMoves = moves(&board,moveArray);
-
-    for (int i = 0; i < numberOfMoves; i++) {
-        printf("Move %d: from %d to %d\n", i, moveArray[i].from, moveArray[i].to); //This loop is just for testing.
-    }
+    search(&board,plies,&bestMove);
+    printf("Move square %d to square %d\n",bestMove.from,bestMove.to);
 
     printf("\nPress Enter to exit.");
     getchar();
