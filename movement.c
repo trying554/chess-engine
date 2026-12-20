@@ -323,7 +323,7 @@ bool isMoveLegal(const Board *board, Move move) {
     uint64_t king = boardCopy.bitboards[5 + side*6];
     int kingSquare = __builtin_ctzll(king);
 
-    int count = moves(boardCopy,&moveArray);
+    int count = moves(&boardCopy,&moveArray);
 
     for (int i = 0; i < count; i++) {
         if (moveArray[i].to == kingSquare) {
