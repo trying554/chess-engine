@@ -229,7 +229,7 @@ int makeMove(Board *board, Move move) {
     int attackBoard = -1;
 
     for (int piece = 0; piece < 6; piece++) {
-        if (board->bitboards[piece + offset] & mask) {
+        if (board->bitboards[piece + (offset ^ 6)] & mask) {
             attackBoard = piece;
             break;
         }
@@ -306,6 +306,8 @@ int makeMove(Board *board, Move move) {
     }
 
     board->occupants[2] = board->occupants[0] | board->occupants[1];
+
+    board->sidePlaying ^= 1;
 
     return 0;
 }
