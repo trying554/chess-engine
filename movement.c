@@ -318,15 +318,15 @@ bool isMoveLegal(Board *board, Move move) {
     Board boardCopy = *board;
     Move moveArray[256];
 
-    if (move.flag == castleK || move.flag == castleQ) {
+    if (move.flags == castleK || move.flags == castleQ) {
         Move moveArrayForCastling[256];
-        boardCopy.sidePlaying = !board.sidePlaying;
+        boardCopy.sidePlaying = !boardCopy.sidePlaying;
         int castleMoveCount = moves(&boardCopy,moveArrayForCastling);
-        boardCopy.sidePlaying = !board.sidePlaying;
+        boardCopy.sidePlaying = !boardCopy.sidePlaying;
 
-        uint64_t king = board->bitboards[5 + side*6];
+        uint64_t king = board->bitboards[5 + boardCopy.sidePlaying*6];
         int kingSquareCastle = __builtin_ctzll(king);
-        int otherSquare = move.flag == castleK ? kingSquareCastle+1 : kingSquareCastle-1;
+        int otherSquare = move.flags == castleK ? kingSquareCastle+1 : kingSquareCastle-1;
 
         for (int i = 0; i < castleMoveCount; i++) {
             if (moveArrayForCastling[i].to == kingSquareCastle || moveArrayForCastling[i].to == otherSquare) {
