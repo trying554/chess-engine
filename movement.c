@@ -312,7 +312,7 @@ int makeMove(Board *board, Move move) {
     return 0;
 }
 
-bool isMoveLegal(const Board *board, Move move) {
+bool isMoveLegal(Board *board, Move move) {
     Board boardCopy = *board;
     Move moveArray[256];
 
