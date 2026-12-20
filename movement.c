@@ -240,7 +240,7 @@ int makeMove(Board *board, Move move) {
     int toBoard = fromBoard;
 
     if (flags <= queen) {
-        toBoard = flags;
+        toBoard = flags+1;
     }
 
     board->bitboards[fromBoard + offset] &= ~(1ULL << from);
