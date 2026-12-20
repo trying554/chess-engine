@@ -3,12 +3,13 @@
 #include "setups.h"
 
 typedef enum {
-    queen,
     rook,
-    bishop,
     knight,
+    bishop,
+    queen,
     enPassant,
-    castle,
+    castleK,
+    castleQ,
     none
 } Flags;
 
@@ -19,3 +20,5 @@ typedef struct {
 } Move;
 
 int moves(Board *board, Move *moveArray);
+
+int makeMove(Board *board, Move move);
