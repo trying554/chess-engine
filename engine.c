@@ -95,14 +95,14 @@ int inputMove(Move *moveArray,Move *moveOut, char *moveIn, int numMoves) {
 
     for (int i = 0; i < numMoves; i++) {
         if (move.from == moveArray[i].from && move.to == moveArray[i].to && move.flags == moveArray[i].flags) {
-            *moveOut = move;
+            *moveOut = moveArray[i];
             return 0;
         }
     }
 
     for (int i = 0; i < numMoves; i++) {
         if (move.from == moveArray[i].from && move.to == moveArray[i].to) {
-            *moveOut = move;
+            *moveOut = moveArray[i];
             return 0;
         }
     }
