@@ -18,7 +18,7 @@ int search(Board *board, int depth, Move *outBestMove) {
 
         makeMove(&boardCopy,moveArray[i]);
 
-        int score = search(&boardCopy, depth - 1, NULL);
+        int score = -search(&boardCopy, depth - 1, NULL);
 
         if (score > bestScore) {
             bestMove = moveArray[i];
