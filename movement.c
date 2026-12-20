@@ -216,7 +216,7 @@ int makeMove(Board *board, Move move) {
     Flags flags = move.flags;
 
     uint64_t mask = 1ULL << from;
-    int fromBoard;
+    int fromBoard = -1;
 
     for (int piece = 0; piece < 6; piece++) {
         if (board->bitboards[piece + offset] & mask) {
