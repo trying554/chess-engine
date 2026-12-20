@@ -31,7 +31,7 @@ int search(Board *board, int depth, Move *outBestMove) {
 
     if (legalMoves == 0) {
         if (isKingInCheck(board)) {
-            return -9999999999 - depth;
+            return -99999999 - depth;
         }
         return 0;
     }
