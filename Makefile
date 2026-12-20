@@ -1,17 +1,20 @@
 CC = gcc
 CFLAGS = -O3 -mbmi2 -Wall -Wextra -g
-TARGET = engine
 
-SRCS = $(wildcard *.c)
-OBJS = $(SRCS:.c=.o)
+ALLSRCS = $(wildcard *.c)
+COMMONSRCS = $(filter-out engine.c perft.c, $(ALLSRCS))
+COMMONOBJS = $(COMMONSRCS:.c=.o)
 
-all: $(TARGET)
+all: engine perft
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+engine: engine.o $(COMMONOBJS)
+	$(CC) $(CFLAGS) -o $@ $^
+
+perft: perft.o $(COMMONOBJS)
+	$(CC) $(CFLAGS) -o $@ $^
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f *.o engine perft
