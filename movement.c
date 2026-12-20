@@ -225,7 +225,7 @@ int makeMove(Board *board, Move move) {
         }
     }
 
-    uint64_t mask = 1ULL << to;
+    mask = 1ULL << to;
     int attackBoard = -1;
 
     for (int piece = 0; piece < 6; piece++) {
@@ -235,7 +235,6 @@ int makeMove(Board *board, Move move) {
         }
     }
 
-    uint64_t mask = 1ULL << to;
     int toBoard = fromBoard;
 
     if (flags <= queen) {

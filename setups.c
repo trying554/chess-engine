@@ -123,8 +123,8 @@ int lookupTables() {
 
         rookLookupLocater[square] = previousIforRook;
 
-        int x = square % 8;
-        int y = square / 8;
+        x = square % 8;
+        y = square / 8;
 
         for (int i = y+1; i<7; i++) {
             rookLookupMasks[square] |= 1ULL << (i*8+x);
