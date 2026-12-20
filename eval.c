@@ -22,8 +22,8 @@ int evaluate(Board *board) {
     uint64_t ebishops = board->bitboards[3 + eoffset];
     uint64_t equeens = board->bitboards[4 + eoffset];
 
-    int ownMaterial = __builtin_popcountll(epawns) + __builtin_popcountll(eknights) * 3 + __builtin_popcountll(ebishops) * 3 + __builtin_popcountll(erooks) * 5 + __builtin_popcountll(equeens) * 9 + __builtin_popcountll(eking) * 99999999;
-    int enemyMaterial = __builtin_popcountll(pawns) + __builtin_popcountll(knights) * 3 + __builtin_popcountll(bishops) * 3 + __builtin_popcountll(rooks) * 5 + __builtin_popcountll(queens) * 9 + __builtin_popcountll(king) * 99999999;
+    int ownMaterial = __builtin_popcountll(pawns) + __builtin_popcountll(knights) * 3 + __builtin_popcountll(bishops) * 3 + __builtin_popcountll(rooks) * 5 + __builtin_popcountll(queens) * 9 + __builtin_popcountll(king) * 99999999;
+    int enemyMaterial = __builtin_popcountll(epawns) + __builtin_popcountll(eknights) * 3 + __builtin_popcountll(ebishops) * 3 + __builtin_popcountll(erooks) * 5 + __builtin_popcountll(equeens) * 9 + __builtin_popcountll(eking) * 99999999;
 
     score += ownMaterial-enemyMaterial;
 
