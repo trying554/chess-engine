@@ -116,8 +116,6 @@ void move(Board *board, int side) {
         int moveCount = moves(board,moveArray);
 
         for (int i = 0; i < moveCount; i++) {
-            printMove(moveArray[i]);
-
             if (isMoveLegal(board,moveArray[i]) == false) {
                 for (int j = i; j < moveCount - 1; j++) {
                     moveArray[j] = moveArray[j + 1];
