@@ -334,3 +334,24 @@ bool isMoveLegal(Board *board, Move move) {
     }
     return true;
 }
+
+bool isKingInCheck(Board *board) {
+    Board boardCopy = *board;
+    Move moveArray[256];
+
+    int side = board->sidePlaying;
+
+    boardCopy.sidePlaying = !side;
+
+    uint64_t king = board->bitboards[5 + side*6];
+    int kingSquare = __builtin_ctzll(king);
+
+    int count = moves(&boardCopy,moveArray);
+
+    for (int i = 0; i < count; i++) {
+        if (moveArray[i].to == kingSquare) {
+            return true;
+        }
+    }
+    return false;
+}
