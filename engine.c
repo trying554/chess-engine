@@ -85,7 +85,7 @@ int inputMove(Move *moveArray,Move *moveOut, char *moveIn, int numMoves) {
     int flag = none;
 
     for (int i = 0; i<8;i++) {
-        if (flags == flagtable[i].name) {
+        if (strcmp(flags,flagtable[i].name) == 0) {
             flag = flagtable[i].value;
             break;
         }
