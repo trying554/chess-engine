@@ -2,6 +2,8 @@
 #include <inttypes.h>
 #include "movement.h"
 
+int plies = 3;
+
 uint64_t perft(Board *board, int depth) {
     if (depth == 0) return 1;
     Move moveArray[256];
@@ -31,7 +33,7 @@ int main() {
     lookupTables();
     boardInitializer(&board);
 
-    printf("%" PRIu64 "\n", perft(&board,3));
+    printf("%" PRIu64 "\n", perft(&board,plies));
 
     printf("\nPress Enter to exit.");
     getchar();

@@ -4,12 +4,14 @@
 
 #include "search.h"
 
+extern int plies;
+
 typedef struct {
     char *name;
     Flags value;
 } FlagMap;
 
-FlagMap flagtable[];
+extern FlagMap flagtable[8];
 
 void squareIndexToSquare(int square, char out[3]);
 int squareToSquareIndex(char square[3]);

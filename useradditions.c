@@ -1,6 +1,6 @@
 #include "useradditions.h"
 
-FlagMap flagtable[] = {
+FlagMap flagtable[8] = {
     {"rook", rook},
     {"knight", knight},
     {"bishop", bishop},
