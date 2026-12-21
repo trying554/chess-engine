@@ -132,10 +132,10 @@ int egKingTable[64] = {
     -53, -34, -21, -11, -28, -14, -24, -43
 };
 
-const int mgValue[6] = { 82, 337, 365, 477, 1025, 0 }; // Pawn, Knight, Bishop, Rook, Queen, King
+const int mgValue[6] = { 82, 337, 365, 477, 1025, 0 };
 const int egValue[6] = { 94, 281, 297, 512,  936, 0 };
 
-const int gamePhaseInc[6] = { 0, 1, 1, 2, 4, 0 };  // Pawn=0, Knight=1, Bishop=1, Rook=2, Queen=4, King=0
+const int gamePhaseInc[6] = { 0, 1, 1, 2, 4, 0 };
 
 int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks, uint64_t queens, uint64_t king, uint64_t epawns, uint64_t ebishops, uint64_t eknights, uint64_t erooks, uint64_t equeens, uint64_t eking, int side) {
     int mgScore[2] = { 0, 0 };
@@ -148,8 +148,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
 
     int sqr = __builtin_ctzll(king);
 
-    int mgscore = mgKingTable[sqr ^ (side * 56)];
-    int egscore = egKingTable[sqr ^ (side * 56)];
+    int mgscore = mgKingTable[sqr ^ (opp * 56)];
+    int egscore = egKingTable[sqr ^ (opp * 56)];
 
     mgScore[side] += mgValue[5]+mgscore;
     egScore[side] += egValue[5]+egscore;
@@ -157,8 +157,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (pawns) {
         int sqr = __builtin_ctzll(pawns);
 
-        int mgscore = mgPawnTable[sqr ^ (side * 56)];
-        int egscore = egPawnTable[sqr ^ (side * 56)];
+        int mgscore = mgPawnTable[sqr ^ (opp * 56)];
+        int egscore = egPawnTable[sqr ^ (opp * 56)];
 
         mgScore[side] += mgValue[0]+mgscore;
         egScore[side] += egValue[0]+egscore;
@@ -169,8 +169,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (bishops) {
         int sqr = __builtin_ctzll(bishops);
 
-        int mgscore = mgBishopTable[sqr ^ (side * 56)];
-        int egscore = egBishopTable[sqr ^ (side * 56)];
+        int mgscore = mgBishopTable[sqr ^ (opp * 56)];
+        int egscore = egBishopTable[sqr ^ (opp * 56)];
 
         mgScore[side] += mgValue[2]+mgscore;
         egScore[side] += egValue[2]+egscore;
@@ -183,8 +183,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (knights) {
         int sqr = __builtin_ctzll(knights);
 
-        int mgscore = mgKnightTable[sqr ^ (side * 56)];
-        int egscore = egKnightTable[sqr ^ (side * 56)];
+        int mgscore = mgKnightTable[sqr ^ (opp * 56)];
+        int egscore = egKnightTable[sqr ^ (opp * 56)];
 
         mgScore[side] += mgValue[1]+mgscore;
         egScore[side] += egValue[1]+egscore;
@@ -197,8 +197,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (rooks) {
         int sqr = __builtin_ctzll(rooks);
 
-        int mgscore = mgRookTable[sqr ^ (side * 56)];
-        int egscore = egRookTable[sqr ^ (side * 56)];
+        int mgscore = mgRookTable[sqr ^ (opp * 56)];
+        int egscore = egRookTable[sqr ^ (opp * 56)];
 
         mgScore[side] += mgValue[3]+mgscore;
         egScore[side] += egValue[3]+egscore;
@@ -211,8 +211,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (queens) {
         int sqr = __builtin_ctzll(queens);
 
-        int mgscore = mgQueenTable[sqr ^ (side * 56)];
-        int egscore = egQueenTable[sqr ^ (side * 56)];
+        int mgscore = mgQueenTable[sqr ^ (opp * 56)];
+        int egscore = egQueenTable[sqr ^ (opp * 56)];
 
         mgScore[side] += mgValue[4]+mgscore;
         egScore[side] += egValue[4]+egscore;
@@ -225,8 +225,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
 
     sqr = __builtin_ctzll(eking);
 
-    mgscore = mgKingTable[sqr ^ (opp * 56)];
-    egscore = egKingTable[sqr ^ (opp * 56)];
+    mgscore = mgKingTable[sqr ^ (side * 56)];
+    egscore = egKingTable[sqr ^ (side * 56)];
 
     mgScore[opp] += mgValue[5]+mgscore;
     egScore[opp] += egValue[5]+egscore;
@@ -234,8 +234,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (epawns) {
         int sqr = __builtin_ctzll(epawns);
 
-        int mgscore = mgPawnTable[sqr ^ (opp * 56)];
-        int egscore = egPawnTable[sqr ^ (opp * 56)];
+        int mgscore = mgPawnTable[sqr ^ (side * 56)];
+        int egscore = egPawnTable[sqr ^ (side * 56)];
 
         mgScore[opp] += mgValue[0]+mgscore;
         egScore[opp] += egValue[0]+egscore;
@@ -246,8 +246,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (ebishops) {
         int sqr = __builtin_ctzll(ebishops);
 
-        int mgscore = mgBishopTable[sqr ^ (opp * 56)];
-        int egscore = egBishopTable[sqr ^ (opp * 56)];
+        int mgscore = mgBishopTable[sqr ^ (side * 56)];
+        int egscore = egBishopTable[sqr ^ (side * 56)];
 
         mgScore[opp] += mgValue[2]+mgscore;
         egScore[opp] += egValue[2]+egscore;
@@ -260,8 +260,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (eknights) {
         int sqr = __builtin_ctzll(eknights);
 
-        int mgscore = mgKnightTable[sqr ^ (opp * 56)];
-        int egscore = egKnightTable[sqr ^ (opp * 56)];
+        int mgscore = mgKnightTable[sqr ^ (side * 56)];
+        int egscore = egKnightTable[sqr ^ (side * 56)];
 
         mgScore[opp] += mgValue[1]+mgscore;
         egScore[opp] += egValue[1]+egscore;
@@ -274,8 +274,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (erooks) {
         int sqr = __builtin_ctzll(erooks);
 
-        int mgscore = mgRookTable[sqr ^ (opp * 56)];
-        int egscore = egRookTable[sqr ^ (opp * 56)];
+        int mgscore = mgRookTable[sqr ^ (side * 56)];
+        int egscore = egRookTable[sqr ^ (side * 56)];
 
         mgScore[opp] += mgValue[3]+mgscore;
         egScore[opp] += egValue[3]+egscore;
@@ -288,8 +288,8 @@ int pstScore(uint64_t pawns, uint64_t bishops, uint64_t knights, uint64_t rooks,
     while (equeens) {
         int sqr = __builtin_ctzll(equeens);
 
-        int mgscore = mgQueenTable[sqr ^ (opp * 56)];
-        int egscore = egQueenTable[sqr ^ (opp * 56)];
+        int mgscore = mgQueenTable[sqr ^ (side * 56)];
+        int egscore = egQueenTable[sqr ^ (side * 56)];
 
         mgScore[opp] += mgValue[4]+mgscore;
         egScore[opp] += egValue[4]+egscore;
