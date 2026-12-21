@@ -26,7 +26,7 @@ typedef struct {
     uint8_t castleRights;
     uint8_t enPassant;
     uint8_t fiftyMoveCounter;
-} Board;
+} Board; //fiftyMoveCounter isnt used yet, nor is there 3 fold repetion yet.
 
 int boardInitializer(Board *board);
 
