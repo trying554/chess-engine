@@ -191,9 +191,7 @@ int moves(Board *board, Move *moveArray) {
         rooks &= rooks - 1;
     }
 
-    int square = __builtin_ctzll(king);
     uint64_t moves = ~ownPieces&kingMoveLookup[square];
-
 
     while (moves) {
         int numToSquare = __builtin_ctzll(moves);
