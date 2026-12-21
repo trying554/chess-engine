@@ -1,10 +1,10 @@
 #include "search.h"
 
-int search(Board *board, int depth, Move *outBestMove, int alpha, int beta) {
+int search(Board *board, int depth, int ply, Move *outBestMove, int alpha, int beta) {
     if (depth == 0) return evaluate(board);
     Move moveArray[256];
 
-    int numberOfMoves = moves(board,moveArray);
+    int numberOfMoves = reorderedMoves(board,moveArray,ply);
     int legalMoves = 0;
 
     Move bestMove = {0};
@@ -21,7 +21,7 @@ int search(Board *board, int depth, Move *outBestMove, int alpha, int beta) {
 
         makeMove(&boardCopy,moveArray[i]);
 
-        int score = -search(&boardCopy, depth - 1, NULL,-beta,-alpha);
+        int score = -search(&boardCopy, depth - 1,ply+1, NULL,-beta,-alpha);
 
         if (score > bestScore) {
             bestMove = moveArray[i];

@@ -2,4 +2,4 @@
 
 #include "eval.h"
 
-int search(Board *board, int depth, Move *outBestMove, int alpha, int beta);
+int search(Board *board, int depth,int ply, Move *outBestMove, int alpha, int beta);

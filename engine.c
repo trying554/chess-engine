@@ -1,6 +1,6 @@
 #include "useradditions.h"
 
-int plies = 7;
+int plies = 8;
 
 int main(void) {
     Board board = {0};
