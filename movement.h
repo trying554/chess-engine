@@ -21,6 +21,8 @@ typedef struct {
 
 int moves(Board *board, Move *moveArray);
 
+int reorderedMoves(Board *board, Move *moveArray, int ply);
+
 int makeMove(Board *board, Move move);
 
 bool isMoveLegal(Board *board, Move move);

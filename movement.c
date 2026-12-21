@@ -208,6 +208,76 @@ int moves(Board *board, Move *moveArray) {
     return numberOfMoves;
 }
 
+int pieceValue[6] = {100, 500, 320, 330, 900, 20000};
+
+Move goodMoves[64][2]; 
+
+static inline int getPiece(Board *board, int sqr, int offset) {
+    uint64_t bitboardSquare = 1ULL << sqr;
+
+    return ((board->bitboards[1 + offset] & bitboardSquare) != 0) * 1 | ((board->bitboards[2 + offset] & bitboardSquare) != 0) * 2 | ((board->bitboards[3 + offset] & bitboardSquare) != 0) * 3 | ((board->bitboards[4 + offset] & bitboardSquare) != 0) * 4 | ((board->bitboards[5 + offset] & bitboardSquare) != 0) * 5;
+}
+
+static inline void scoreMoves(Board *board, Move *moveArray, int *scores, int count, int ply) {
+    int side = board->sidePlaying;
+    int ownOffset = side * 6;
+    int enemyOffset = (side ^ 1) * 6;
+    uint64_t enemyPieces = board->occupants[side ^ 1];
+
+    for (int i = 0; i < count; i++) {
+        Move moves = moveArray[i];
+        uint64_t toBit = 1ULL << moves.to;
+
+        if ((enemyPieces & toBit) || moves.flags == enPassant) {
+            int attacker = getPiece(board, moves.from, ownOffset);
+            int victim = (moves.flags == enPassant) ? 0 : getPiece(board, moves.to, enemyOffset);
+            
+            scores[i] = 10000 + (pieceValue[victim] * 10) - pieceValue[attacker];
+        } else if (moves.flags == queen || moves.flags == rook || moves.flags == bishop || moves.flags == knight) {
+            scores[i] = (moves.flags == queen) ? 9500 : 8500;
+        } else {
+            if (moves.from == goodMoves[ply][0].from && moves.to == goodMoves[ply][0].to) {
+                scores[i] = 8000;
+            } else if (moves.from == goodMoves[ply][1].from && moves.to == goodMoves[ply][1].to) {
+                scores[i] = 7000;
+            } else {
+                scores[i] = 0; 
+            }
+        }
+    }
+}
+
+int reorderedMoves(Board *board, Move *moveArray, int ply) {
+    int scores[256];
+    int numberOfMoves = moves(board,moveArray);
+
+    scoreMoves(board, moveArray, scores, numberOfMoves, ply);
+
+    for (int i = 0; i < numberOfMoves - 1; i++) {
+        int bestIndex = i;
+        int bestScore = scores[i];
+
+        for (int j = i + 1; j < numberOfMoves; j++) {
+            if (scores[j] > bestScore) {
+                bestScore = scores[j];
+                bestIndex = j;
+            }
+        }
+
+        if (bestIndex != i) {
+            Move move = moveArray[i];
+            moveArray[i] = moveArray[bestIndex];
+            moveArray[bestIndex] = move;
+
+            int score = scores[i];
+            scores[i] = scores[bestIndex];
+            scores[bestIndex] = score;
+        }
+    }
+
+    return numberOfMoves;
+}
+
 int makeMove(Board *board, Move move) {
     if (board->bitboards[5] == 0 || board->bitboards[11] == 0) return -1;
 
