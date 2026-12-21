@@ -8,7 +8,7 @@ int search(Board *board, int depth, Move *outBestMove, int alpha, int beta) {
     int legalMoves = 0;
 
     Move bestMove = {0};
-    int bestScore = -999999;
+    int bestScore = -999999999;
 
     for (int i = 0; i<numberOfMoves; i++) {
         Board boardCopy = *board;
