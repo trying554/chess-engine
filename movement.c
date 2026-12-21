@@ -18,19 +18,6 @@ int moves(Board *board, Move *moveArray) {
     uint64_t allPieces = board->occupants[2];
 
     int square = __builtin_ctzll(king);
-    uint64_t moves = ~ownPieces&kingMoveLookup[square];
-
-    while (moves) {
-        int numToSquare = __builtin_ctzll(moves);
-
-        moveArray[numberOfMoves].from = square;
-        moveArray[numberOfMoves].to = numToSquare;
-        moveArray[numberOfMoves].flags = none;
-
-        numberOfMoves++;
-
-        moves &= moves -1;
-    }
 
     uint8_t bottom = (uint8_t)allPieces;
     uint8_t top = (uint8_t)(allPieces >> 56); 
@@ -55,6 +42,49 @@ int moves(Board *board, Move *moveArray) {
 
             numberOfMoves++;
         }
+    }
+
+    while (queens) {
+        int square = __builtin_ctzll(queens);
+        uint64_t index = _pext_u64(allPieces,bishopLookupMasks[square]);
+        uint64_t moves = ~ownPieces&bishopLookup[bishopLookupLocater[square]+index];
+
+        index = _pext_u64(allPieces,rookLookupMasks[square]);
+        moves |= ~ownPieces&rookLookup[rookLookupLocater[square]+index];
+
+        while (moves) {
+            int numToSquare = __builtin_ctzll(moves);
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = none;
+
+            numberOfMoves++;
+
+            moves &= moves - 1;
+        }
+
+        queens &= queens - 1;
+    }
+
+    while (bishops) {
+        int square = __builtin_ctzll(bishops);
+        uint64_t index = _pext_u64(allPieces,bishopLookupMasks[square]);
+        uint64_t moves = ~ownPieces&bishopLookup[bishopLookupLocater[square]+index];
+
+        while (moves) {
+            int numToSquare = __builtin_ctzll(moves);
+
+            moveArray[numberOfMoves].from = square;
+            moveArray[numberOfMoves].to = numToSquare;
+            moveArray[numberOfMoves].flags = none;
+
+            numberOfMoves++;
+
+            moves &= moves - 1;
+        }
+
+        bishops &= bishops - 1;
     }
 
     while (knights) {
@@ -161,47 +191,20 @@ int moves(Board *board, Move *moveArray) {
         rooks &= rooks - 1;
     }
 
-    while (bishops) {
-        int square = __builtin_ctzll(bishops);
-        uint64_t index = _pext_u64(allPieces,bishopLookupMasks[square]);
-        uint64_t moves = ~ownPieces&bishopLookup[bishopLookupLocater[square]+index];
+    int square = __builtin_ctzll(king);
+    uint64_t moves = ~ownPieces&kingMoveLookup[square];
 
-        while (moves) {
-            int numToSquare = __builtin_ctzll(moves);
 
-            moveArray[numberOfMoves].from = square;
-            moveArray[numberOfMoves].to = numToSquare;
-            moveArray[numberOfMoves].flags = none;
+    while (moves) {
+        int numToSquare = __builtin_ctzll(moves);
 
-            numberOfMoves++;
+        moveArray[numberOfMoves].from = square;
+        moveArray[numberOfMoves].to = numToSquare;
+        moveArray[numberOfMoves].flags = none;
 
-            moves &= moves - 1;
-        }
+        numberOfMoves++;
 
-        bishops &= bishops - 1;
-    }
-
-    while (queens) {
-        int square = __builtin_ctzll(queens);
-        uint64_t index = _pext_u64(allPieces,bishopLookupMasks[square]);
-        uint64_t moves = ~ownPieces&bishopLookup[bishopLookupLocater[square]+index];
-
-        index = _pext_u64(allPieces,rookLookupMasks[square]);
-        moves |= ~ownPieces&rookLookup[rookLookupLocater[square]+index];
-
-        while (moves) {
-            int numToSquare = __builtin_ctzll(moves);
-
-            moveArray[numberOfMoves].from = square;
-            moveArray[numberOfMoves].to = numToSquare;
-            moveArray[numberOfMoves].flags = none;
-
-            numberOfMoves++;
-
-            moves &= moves - 1;
-        }
-
-        queens &= queens - 1;
+        moves &= moves -1;
     }
 
     return numberOfMoves;
