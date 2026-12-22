@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <inttypes.h>
-#include "movement.h"
+#include "search.h"
 
 int plies = 3;
+size_t transpositionEntries = 1ULL << 23;
 
 uint64_t perft(Board *board, int depth) {
     if (depth == 0) return 1;
@@ -30,8 +31,11 @@ uint64_t perft(Board *board, int depth) {
 int main() {
     Board board = {0};
 
+    hashValueInit();
     lookupTables();
     boardInitializer(&board);
+
+    transpositionTable = calloc(transpositionEntries,sizeof(Entry));
 
     printf("%" PRIu64 "\n", perft(&board,plies));
 
