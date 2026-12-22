@@ -14,6 +14,8 @@ extern uint64_t bishopLookup[5248];
 extern uint64_t bishopLookupLocater[64];
 extern uint64_t bishopLookupMasks[64];
 
+extern uint64_t hashNumbers[794];
+
 typedef enum {
     white,
     black
@@ -26,7 +28,10 @@ typedef struct {
     uint8_t castleRights;
     uint8_t enPassant;
     uint8_t fiftyMoveCounter;
+    uint64_t hash;
 } Board; //fiftyMoveCounter isnt used yet, nor is there 3 fold repetion yet.
+
+void hashValueInit();
 
 int boardInitializer(Board *board);
 

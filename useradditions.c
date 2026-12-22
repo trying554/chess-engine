@@ -138,7 +138,7 @@ void move(Board *board, int side) {
 
         Move bestMove = {0};
 
-        search(board,plies,1,&bestMove,-999999,999999);
+        betterSearch(board,plies,&bestMove);
         printf("Engine: ");
         printMove(bestMove);
 
@@ -148,7 +148,7 @@ void move(Board *board, int side) {
     if (side == 1) {
         Move bestMove = {0};
 
-        search(board,plies,1,&bestMove,-999999,999999);
+        betterSearch(board,plies,&bestMove);
         printf("Engine: ");
         printMove(bestMove);
 

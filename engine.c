@@ -1,12 +1,16 @@
 #include "useradditions.h"
 
-int plies = 8;
+int plies = 9;
+size_t transpositionEntries = 1ULL << 23;
 
 int main(void) {
     Board board = {0};
 
+    hashValueInit();
     lookupTables();
     boardInitializer(&board);
+
+    transpositionTable = calloc(transpositionEntries,sizeof(Entry));
 
     char charSide[16];
 

@@ -11,6 +11,22 @@ uint64_t bishopLookup[5248];
 uint64_t bishopLookupLocater[64];
 uint64_t bishopLookupMasks[64];
 
+uint64_t hashNumbers[794];
+
+uint64_t seed = 3652325ULL;
+
+void hashValueInit() {
+    for (int i = 0; i < 794; i++) {
+        uint64_t number = seed;
+        number ^= number >> 12;
+        number ^= number << 25;
+        number ^= number >> 27;
+        seed = number;
+
+        hashNumbers[i] = number * 0b0101001100010100101101000010101001010011000101001011010000101011;
+    }
+}
+
 int boardInitializer(Board *board) {
     board->bitboards[0] = 0x000000000000ff00ULL;
     board->bitboards[1] = 0x0000000000000081ULL;

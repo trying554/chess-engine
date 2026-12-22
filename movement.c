@@ -208,6 +208,31 @@ int moves(Board *board, Move *moveArray) {
     return numberOfMoves;
 }
 
+uint64_t hash(Board *board) {
+    uint64_t hashNumber = 0ULL;
+
+    int side = board->sidePlaying;
+
+    for (int i = 0; i < 12; i++) {
+        uint64_t bitboard = board->bitboards[i];
+        while (bitboard) {
+            int square = __builtin_ctzll(bitboard);
+            hashNumber^= hashNumbers[i*64+square];
+            bitboard &= bitboard - 1;
+        }
+    }
+
+    hashNumber ^= hashNumbers[(board->castleRights>>4) + 768];
+
+    if (side) {
+        hashNumber ^= hashNumbers[784];
+    }
+
+    hashNumber ^= hashNumbers[785+board->enPassant];
+
+    return hashNumber;
+}
+
 int pieceValue[6] = {100, 500, 320, 330, 900, 20000};
 
 Move goodMoves[64][2]; 
@@ -288,6 +313,9 @@ int makeMove(Board *board, Move move) {
     int to = move.to;
     Flags flags = move.flags;
 
+    board->hash ^= hashNumbers[(board->castleRights >> 4) + 768];
+    board->hash ^= hashNumbers[785 + board->enPassant];
+
     uint64_t mask = 1ULL << from;
     int fromBoard = -1;
 
@@ -314,6 +342,9 @@ int makeMove(Board *board, Move move) {
         toBoard = flags+1;
     }
 
+    board->hash ^= hashNumbers[(fromBoard + offset) * 64 + from];
+    board->hash ^= hashNumbers[(toBoard + offset) * 64 + to];
+
     board->bitboards[fromBoard + offset] &= ~(1ULL << from);
     board->occupants[side] &= ~(1ULL << from);
 
@@ -323,13 +354,27 @@ int makeMove(Board *board, Move move) {
     board->enPassant = 0;
 
     if (attackBoard != -1) {
+        board->hash ^= hashNumbers[(attackBoard + (offset ^ 6)) * 64 + to];
+
         board->bitboards[attackBoard + (offset ^ 6)] &= ~(1ULL << to);
         board->occupants[side ^ 1] &= ~(1ULL << to);
+
+        if (attackBoard == 1) {
+            int other = side ^ 1;
+            int x = to % 8;
+            int y = to / 8;
+            
+            if ((x == 0 || x == 7) && y == 7 * other) {
+                board->castleRights &= ~(0b01000000U << (x == 7) >> (2 * other));
+            }
+        }
     }
 
     if (flags == enPassant) {
         int sqr = to + (side ? 8 : -8);
         uint64_t mask = ~(1ULL << sqr);
+
+        board->hash ^= hashNumbers[(toBoard + (offset ^ 6)) * 64 + sqr];
 
         board->bitboards[toBoard + (offset ^ 6)] &= mask;
         board->occupants[side ^ 1] &= mask;
@@ -347,6 +392,9 @@ int makeMove(Board *board, Move move) {
         int from = side*56+7;
         int to = from-2;
 
+        board->hash ^= hashNumbers[(1 + offset) * 64 + from];
+        board->hash ^= hashNumbers[(1 + offset) * 64 + to];
+
         board->bitboards[1 + offset] &= ~(1ULL << from);
         board->occupants[side] &= ~(1ULL << from);
 
@@ -357,6 +405,9 @@ int makeMove(Board *board, Move move) {
     if (flags == castleQ) {
         int from = side*56;
         int to = from+3;
+
+        board->hash ^= hashNumbers[(1 + offset) * 64 + from];
+        board->hash ^= hashNumbers[(1 + offset) * 64 + to];
 
         board->bitboards[1 + offset] &= ~(1ULL << from);
         board->occupants[side] &= ~(1ULL << from);
@@ -381,6 +432,10 @@ int makeMove(Board *board, Move move) {
     board->occupants[2] = board->occupants[0] | board->occupants[1];
 
     board->sidePlaying ^= 1;
+
+    board->hash ^= hashNumbers[(board->castleRights >> 4) + 768];
+    board->hash ^= hashNumbers[785 + board->enPassant];
+    board->hash ^= hashNumbers[784];
 
     return 0;
 }
