@@ -243,7 +243,7 @@ static inline int getPiece(Board *board, int sqr, int offset) {
     return ((board->bitboards[1 + offset] & bitboardSquare) != 0) * 1 | ((board->bitboards[2 + offset] & bitboardSquare) != 0) * 2 | ((board->bitboards[3 + offset] & bitboardSquare) != 0) * 3 | ((board->bitboards[4 + offset] & bitboardSquare) != 0) * 4 | ((board->bitboards[5 + offset] & bitboardSquare) != 0) * 5;
 }
 
-static inline void scoreMoves(Board *board, Move *moveArray, int *scores, int count, int ply) {
+static inline void scoreMoves(Board *board, Move *moveArray, int *scores, int count, int ply, Move transpositionTableMove) {
     int side = board->sidePlaying;
     int ownOffset = side * 6;
     int enemyOffset = (side ^ 1) * 6;
@@ -251,6 +251,12 @@ static inline void scoreMoves(Board *board, Move *moveArray, int *scores, int co
 
     for (int i = 0; i < count; i++) {
         Move moves = moveArray[i];
+
+        if (transpositionTableMove.from!= transpositionTableMove.to && moves.from == transpositionTableMove.from && moves.to == transpositionTableMove.to && moves.flags == transpositionTableMove.flags) {
+            scores[i] = 30000;
+            continue;
+        }
+
         uint64_t toBit = 1ULL << moves.to;
 
         if ((enemyPieces & toBit) || moves.flags == enPassant) {
@@ -272,11 +278,11 @@ static inline void scoreMoves(Board *board, Move *moveArray, int *scores, int co
     }
 }
 
-int reorderedMoves(Board *board, Move *moveArray, int ply) {
+int reorderedMoves(Board *board, Move *moveArray, int ply, Move transpositionTableMove) {
     int scores[256];
     int numberOfMoves = moves(board,moveArray);
 
-    scoreMoves(board, moveArray, scores, numberOfMoves, ply);
+    scoreMoves(board, moveArray, scores, numberOfMoves, ply,transpositionTableMove);
 
     for (int i = 0; i < numberOfMoves - 1; i++) {
         int bestIndex = i;

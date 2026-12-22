@@ -39,7 +39,7 @@ int search(Board *board, int depth, int ply, Move *outBestMove, int alpha, int b
     }
 
     Move moveArray[256];
-    int numberOfMoves = reorderedMoves(board,moveArray,ply);
+    int numberOfMoves = reorderedMoves(board,moveArray,ply,transpositionTableMove);
 
     if (transpositionTableMove.from != transpositionTableMove.to) {
         for (int i = 1; i < numberOfMoves; i++) {

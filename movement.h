@@ -23,7 +23,7 @@ int moves(Board *board, Move *moveArray);
 
 uint64_t hash(Board *board);
 
-int reorderedMoves(Board *board, Move *moveArray, int ply);
+int reorderedMoves(Board *board, Move *moveArray, int ply, Move transpositionTableMove);
 
 int makeMove(Board *board, Move move);
 
